@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  visualpulse-ai:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    restart: always

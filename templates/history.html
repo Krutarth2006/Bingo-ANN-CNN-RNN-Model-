@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis History & Audit Log - VisualPulse AI</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .history-container {
+            max-width: 1100px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .history-table th, .history-table td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .history-table th {
+            color: #38bdf8;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .history-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-globes">
+        <div class="globe globe-1"></div>
+        <div class="globe globe-2"></div>
+    </div>
+
+    <div class="history-container">
+        <header style="display:flex; justify-content:space-between; align-items:center; margin-bottom:24px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div>
+                    <h1 style="font-size:1.8rem; font-weight:800;">Analysis History <span class="text-gradient">& Scan Audit Log</span></h1>
+                    <p style="color:var(--text-muted); font-size:0.9rem;">Persistent SQLite Database Records & Multimodal Scan History</p>
+                </div>
+            </div>
+            <a href="/" class="btn btn-primary"><i class="fa-solid fa-house"></i> Back to Dashboard</a>
+        </header>
+
+        <div class="history-card glass-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h3 style="font-size:1.1rem; color:#fff;"><i class="fa-solid fa-database"></i> Database Records Log</h3>
+                <span class="badge" style="background:rgba(56, 189, 248, 0.15); color:#38bdf8; border:1px solid rgba(56, 189, 248, 0.3); padding:4px 12px; border-radius:20px; font-size:0.8rem; font-weight:600;">
+                    SQLite DB Active
+                </span>
+            </div>
+
+            <div id="historyTableContainer">
+                <p style="color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Loading persistent analysis records...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const container = document.getElementById('historyTableContainer');
+            try {
+                const res = await fetch('/api/history');
+                const data = await res.json();
+                if (data.status === 'success' && data.history && data.history.length > 0) {
+                    let html = `
+                        <table class="history-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Timestamp</th>
+                                    <th>User</th>
+                                    <th>Detected Object</th>
+                                    <th>Confidence</th>
+                                    <th>Top Recommendation</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                    `;
+                    data.history.forEach(item => {
+                        html += `
+                            <tr>
+                                <td style="color:var(--text-muted); font-weight:600;">#${item.id}</td>
+                                <td style="color:#e2e8f0; font-size:0.85rem;">${item.created_at}</td>
+                                <td><span class="user-badge" style="background:rgba(16, 185, 129, 0.15); color:#10b981; border:1px solid rgba(16, 185, 129, 0.3); padding:2px 8px; border-radius:12px; font-size:0.75rem;"><i class="fa-solid fa-user"></i> ${item.username || 'Anonymous'}</span></td>
+                                <td style="color:#38bdf8; font-weight:700;">${item.detected_category}</td>
+                                <td style="color:#10b981; font-weight:700;">${item.confidence}%</td>
+                                <td style="color:#cbd5e1; font-size:0.88rem;">${item.top_recommendation || 'N/A'}</td>
+                            </tr>
+                        `;
+                    });
+                    html += `
+                            </tbody>
+                        </table>
+                    `;
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<p style="color:var(--text-muted); padding:20px; text-align:center;"><i class="fa-solid fa-folder-open" style="font-size:2rem; display:block; margin-bottom:8px;"></i> No analysis history records found in SQLite database.</p>';
+                }
+            } catch (err) {
+                container.innerHTML = '<p style="color:#ef4444;">Error fetching history logs: ' + err.message + '</p>';
+            }
+        });
+    </script>
+</body>
+</html>

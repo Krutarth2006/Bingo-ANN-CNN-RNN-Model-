@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VisualPulse AI - Multimodal Visual Intelligence Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+            margin-top: 14px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 4px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .nav-tab-btn {
+            flex: 1;
+            padding: 9px 16px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .nav-tab-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .nav-tab-btn.active {
+            background: rgba(56, 189, 248, 0.15);
+            color: #38bdf8;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+        .view-slide {
+            display: none;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+        .view-slide.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Real Analytics & Status Row */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr) 260px;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+        @media (max-width: 1200px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .stat-card {
+            background: rgba(20, 28, 46, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+        .stat-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 8px;
+            background: rgba(56, 189, 248, 0.1);
+            color: #38bdf8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        .stat-val {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.2;
+        }
+        .stat-lbl {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Side-by-Side GradCAM Layout */
+        .gradcam-dual-view {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-top: 12px;
+        }
+        @media (max-width: 768px) {
+            .gradcam-dual-view { grid-template-columns: 1fr; }
+        }
+        .gradcam-box {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+        .gradcam-box img {
+            width: 100%;
+            max-height: 200px;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-globes">
+        <div class="globe globe-1"></div>
+        <div class="globe globe-2"></div>
+        <div class="globe globe-3"></div>
+    </div>
+
+    <div class="app-container">
+        <!-- Header & Branding -->
+        <header class="main-header">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i class="fa-solid fa-eye-low-vision"></i>
+                </div>
+                <div>
+                    <h1>VisualPulse <span class="text-gradient">AI</span></h1>
+                    <p class="subtitle">Multimodal Visual Intelligence Platform</p>
+                </div>
+            </div>
+
+            <!-- Header Badges & Actions -->
+            <div class="header-badges" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="badge" id="onnxEngineBadge" style="background:rgba(56, 189, 248, 0.12); color:#38bdf8; border:1px solid rgba(56, 189, 248, 0.25); padding:4px 10px; border-radius:6px; font-size:0.75rem; font-weight:600;"><i class="fa-solid fa-microchip"></i> ONNX Runtime Active</span>
+                
+                <button class="btn btn-outline btn-sm" id="voiceSearchBtn" onclick="startVoiceSearch()" title="Voice Search Assistant"><i class="fa-solid fa-microphone" style="color:#ef4444;"></i> Voice AI</button>
+                <button class="btn btn-outline btn-sm" id="batchBtn" title="Batch Upload Images"><i class="fa-solid fa-images"></i> Batch Upload</button>
+                <button class="btn btn-outline btn-sm" id="compareBtn" onclick="openModal('compareModal')" title="Compare Products"><i class="fa-solid fa-code-compare" style="color:#a78bfa;"></i> Compare (<span id="compareCount">0</span>)</button>
+
+                <!-- Auth Navigation State -->
+                <div id="authNavContainer" style="display:inline-flex; gap:6px; position:relative;">
+                    {% if user %}
+                        <div class="profile-dropdown-container" style="position:relative; display:inline-block;">
+                            <button class="btn btn-outline btn-sm" onclick="toggleProfileDropdown()" style="display:flex; align-items:center; gap:6px;">
+                                <i class="fa-solid fa-user-circle" style="color:#10b981;"></i> <span>{{ user.username }}</span> <i class="fa-solid fa-chevron-down" style="font-size:0.7rem; color:var(--text-muted);"></i>
+                            </button>
+                            <div id="profileDropdownMenu" class="hidden" style="position:absolute; right:0; top:110%; background:rgba(15, 23, 42, 0.95); border:1px solid rgba(255,255,255,0.12); border-radius:8px; padding:6px; min-width:170px; z-index:100; box-shadow:0 10px 25px rgba(0,0,0,0.5);">
+                                <div style="padding:6px 10px; font-size:0.75rem; color:var(--text-muted); border-bottom:1px solid rgba(255,255,255,0.08);">Signed in as: <strong style="color:#10b981;">{{ user.username }}</strong></div>
+                                {% if user.role == 'admin' %}
+                                    <button onclick="openModal('adminCatalogModal'); toggleProfileDropdown();" style="width:100%; text-align:left; background:transparent; border:none; padding:8px 10px; font-size:0.82rem; color:#f59e0b; cursor:pointer; border-radius:4px;"><i class="fa-solid fa-database" style="margin-right:6px;"></i> Catalog Admin</button>
+                                {% endif %}
+                                <button onclick="openModal('profileModal'); toggleProfileDropdown();" style="width:100%; text-align:left; background:transparent; border:none; padding:8px 10px; font-size:0.82rem; color:#fff; cursor:pointer; border-radius:4px;"><i class="fa-solid fa-user" style="margin-right:6px; color:#38bdf8;"></i> Profile</button>
+                                <div style="border-top:1px solid rgba(255,255,255,0.08); margin:4px 0;"></div>
+                                <button onclick="handleLogout()" style="width:100%; text-align:left; background:transparent; border:none; padding:8px 10px; font-size:0.82rem; color:#ef4444; cursor:pointer; border-radius:4px;"><i class="fa-solid fa-right-from-bracket" style="margin-right:6px;"></i> Logout</button>
+                            </div>
+                        </div>
+                    {% else %}
+                        <button class="btn btn-primary btn-sm" onclick="openModal('loginModal')"><i class="fa-solid fa-key"></i> Login</button>
+                    {% endif %}
+                </div>
+            </div>
+        </header>
+
+
+        <!-- Main SPA Navigation -->
+        <nav class="nav-tabs">
+            <button class="nav-tab-btn active" id="tabDashboard" onclick="switchView('dashboardView')">
+                <i class="fa-solid fa-gauge-high"></i> Dashboard
+            </button>
+            <button class="nav-tab-btn" id="tabLiveStream" onclick="switchView('liveStreamView')">
+                <i class="fa-solid fa-video"></i> Live Scanner
+            </button>
+            <button class="nav-tab-btn" id="tabHistory" onclick="switchView('historyView')">
+                <i class="fa-solid fa-clock-rotate-left"></i> Database Scan History
+            </button>
+            <button class="nav-tab-btn" id="tabReports" onclick="switchView('reportsView')">
+                <i class="fa-solid fa-chart-pie"></i> Reports
+            </button>
+        </nav>
+
+        <!-- REAL SYSTEM STATS & HEALTH ROW -->
+        <div class="stats-grid" style="margin-top:16px;">
+            <div class="stat-card">
+                <div class="stat-icon"><i class="fa-solid fa-images"></i></div>
+                <div>
+                    <div class="stat-val" id="statTotalScans">0</div>
+                    <div class="stat-lbl">Images Analyzed</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(16, 185, 129, 0.1); color:#10b981;"><i class="fa-solid fa-bullseye"></i></div>
+                <div>
+                    <div class="stat-val" id="statAvgConfidence" style="color:#10b981;">N/A</div>
+                    <div class="stat-lbl">Avg Confidence</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(167, 139, 250, 0.1); color:#a78bfa;"><i class="fa-solid fa-bolt"></i></div>
+                <div>
+                    <div class="stat-val" id="statAvgLatency" style="color:#a78bfa;">N/A</div>
+                    <div class="stat-lbl">Avg Inference Time</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background:rgba(245, 158, 11, 0.1); color:#f59e0b;"><i class="fa-solid fa-calendar-day"></i></div>
+                <div>
+                    <div class="stat-val" id="statTodayScans" style="color:#f59e0b;">0</div>
+                    <div class="stat-lbl">Today's Analyses</div>
+                </div>
+            </div>
+
+            <!-- Clean Vertical System Status Card -->
+            <div class="stat-card" style="flex-direction:column; align-items:flex-start; justify-content:center; padding:12px 16px;">
+                <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; margin-bottom:6px;"><i class="fa-solid fa-heart-pulse"></i> SYSTEM STATUS</div>
+                <div style="display:flex; flex-direction:column; gap:3px; font-size:0.78rem;">
+                    <span style="color:#10b981;"><i class="fa-solid fa-circle" style="font-size:0.5rem; vertical-align:middle; margin-right:4px;"></i> <strong>API:</strong> Online</span>
+                    <span style="color:#10b981;"><i class="fa-solid fa-circle" style="font-size:0.5rem; vertical-align:middle; margin-right:4px;"></i> <strong>CNN Model:</strong> Loaded</span>
+                    <span style="color:#10b981;"><i class="fa-solid fa-circle" style="font-size:0.5rem; vertical-align:middle; margin-right:4px;"></i> <strong>Database:</strong> Connected</span>
+                    <span style="color:#38bdf8;"><i class="fa-solid fa-circle" style="font-size:0.5rem; vertical-align:middle; margin-right:4px;"></i> <strong>ONNX Runtime:</strong> Active</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW SLIDE 1: Main Multimodal Dashboard -->
+        <div id="dashboardView" class="view-slide active">
+            <main class="main-grid">
+                <!-- Left Column: Upload & Ingestion Panel -->
+                <section class="glass-panel input-panel">
+                    <div class="panel-header">
+                        <h2><i class="fa-solid fa-cloud-arrow-up"></i> IMAGE UPLOAD</h2>
+                        <span class="pulse-dot"></span>
+                    </div>
+
+                    <!-- Drop Zone Upload -->
+                    <div class="drop-zone" id="dropZone">
+                        <input type="file" id="fileInput" accept="image/png, image/jpeg, image/jpg, image/webp, image/bmp, image/gif, image/tiff" class="file-input-hidden">
+                        <div class="drop-zone-content" id="dropZoneContent">
+                            <div class="upload-icon-ring">
+                                <i class="fa-solid fa-camera-retro"></i>
+                            </div>
+                            <h3>Upload an image to analyze</h3>
+                            <p>PNG, JPG, JPEG, WEBP, BMP, TIFF • Max 10 MB</p>
+                            <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                                <i class="fa-solid fa-folder-open"></i> Choose Image
+                            </button>
+                        </div>
+
+                        <!-- Image Preview Container with Interactive ROI Canvas -->
+                        <div class="image-preview-container hidden" id="previewContainer" style="position:relative;">
+                            <img id="imagePreview" src="" alt="Target Image Preview">
+                            <canvas id="roiCanvas" style="position:absolute; top:0; left:0; width:100%; height:100%; cursor:crosshair; z-index:5;"></canvas>
+                            <button class="btn-icon remove-btn" id="removeImgBtn" title="Remove image">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                            <div class="scan-line" id="scanLine"></div>
+                            
+                            <!-- ROI Crop Action Banner -->
+                            <div id="roiBanner" class="hidden" style="position:absolute; bottom:10px; left:50%; transform:translateX(-50%); background:rgba(15, 23, 42, 0.9); border:1px solid #38bdf8; border-radius:20px; padding:6px 14px; z-index:10; display:flex; gap:8px; align-items:center; box-shadow:0 6px 20px rgba(0,0,0,0.6);">
+                                <span style="font-size:0.78rem; color:#38bdf8; font-weight:600;"><i class="fa-solid fa-crop-simple"></i> ROI Selected</span>
+                                <button class="btn btn-primary btn-sm" id="analyzeRoiBtn" style="padding:4px 10px; font-size:0.75rem;"><i class="fa-solid fa-magnifying-glass"></i> Analyze Crop</button>
+                                <button class="btn btn-outline btn-sm" id="resetRoiBtn" style="padding:4px 8px; font-size:0.75rem; color:var(--text-muted);"><i class="fa-solid fa-xmark"></i></button>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Uploaded File Info Meta Badge -->
+                    <div id="fileInfoBadge" class="hidden" style="margin-top:10px; padding:10px 14px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:8px; display:flex; flex-direction:column; gap:6px; font-size:0.82rem;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:#38bdf8; font-weight:700;" id="fileNameText">✓ file.jpg</span>
+                            <span style="color:var(--text-muted);" id="fileSizeText">0.0 MB</span>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; color:var(--text-muted); font-size:0.78rem;">
+                            <span>Format: <strong id="fileTypeText" style="color:#fff;">JPG</strong></span>
+                            <div style="display:flex; gap:6px;">
+                                <button class="btn btn-outline btn-sm" onclick="document.getElementById('fileInput').click()"><i class="fa-solid fa-arrows-rotate"></i> Replace</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Preset Demo Gallery -->
+                    <div class="preset-gallery">
+                        <div class="gallery-label">
+                            <span><i class="fa-solid fa-wand-magic-sparkles"></i> Or Select Sample Image:</span>
+                        </div>
+                        <div class="sample-chips" id="sampleChips"></div>
+                    </div>
+
+                    <!-- Analyze Image Action Button -->
+                    <button class="btn btn-glow btn-block" id="analyzeBtn" disabled>
+                        <i class="fa-solid fa-bolt"></i> Analyze Image
+                    </button>
+                </section>
+
+                <!-- Right Column: Results Pipeline -->
+                <section class="results-column">
+                    
+                    <!-- Neural Pipeline Benchmark Header -->
+                    <div class="glass-panel timing-panel hidden" id="timingPanel">
+                        <div class="timing-title"><i class="fa-solid fa-gauge-high"></i> Measured Pipeline Latency:</div>
+                        <div class="timing-metrics">
+                            <div class="metric-pill"><span class="label">CNN:</span> <strong id="cnnTime">0 ms</strong></div>
+                            <div class="metric-pill"><span class="label">RNN:</span> <strong id="rnnTime">0 ms</strong></div>
+                            <div class="metric-pill"><span class="label">ANN:</span> <strong id="annTime">0 ms</strong></div>
+                            <div class="metric-pill total-pill"><span class="label">Total:</span> <strong id="totalTime">0 ms</strong></div>
+                        </div>
+                    </div>
+
+                    <!-- STAGE 1: CNN Classification & Model Explanation -->
+                    <div class="glass-panel pipeline-card cnn-card" id="cnnCard">
+                        <div class="card-header">
+                            <div class="stage-tag cnn-tag">STAGE 1 · CNN MODEL</div>
+                            <h3><i class="fa-solid fa-object-group"></i> Visual Classification & Model Explanation</h3>
+                        </div>
+                        <div class="card-body" id="cnnBody">
+                            <div class="empty-state">
+                                <p>Upload an image to begin analysis.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STAGE 2: RNN Context Analysis -->
+                    <div class="glass-panel pipeline-card rnn-card" id="rnnCard">
+                        <div class="card-header" style="display:flex; justify-content:space-between; align-items:center;">
+                            <div>
+                                <div class="stage-tag rnn-tag">STAGE 2 · RNN MODEL</div>
+                                <h3><i class="fa-solid fa-align-left"></i> Context Analysis</h3>
+                            </div>
+                            <div id="audioControlContainer" class="hidden" style="display:inline-flex; gap:6px; align-items:center;">
+                                <button class="btn btn-sm btn-outline" id="speakAudioBtn" title="Play Narration">
+                                    <i class="fa-solid fa-volume-high"></i> <span id="audioPlayText">Listen Audio</span>
+                                </button>
+                                <button class="btn btn-sm btn-outline hidden" id="pauseAudioBtn" title="Pause / Resume Narration">
+                                    <i class="fa-solid fa-pause"></i> <span id="audioPauseText">Pause</span>
+                                </button>
+                                <button class="btn btn-sm btn-outline hidden" id="stopAudioBtn" style="color:#ef4444; border-color:rgba(239,68,68,0.4);" title="Stop Narration">
+                                    <i class="fa-solid fa-square"></i> Stop
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body" id="rnnBody">
+                            <div class="empty-state">
+                                <p>Waiting for visual features...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STAGE 3: ANN Product Recommender -->
+                    <div class="glass-panel pipeline-card ann-card" id="annCard">
+                        <div class="card-header">
+                            <div class="stage-tag ann-tag">STAGE 3 · ANN MODEL</div>
+                            <h3><i class="fa-solid fa-bag-shopping"></i> Smart Product Similarity & Store Recommender</h3>
+                        </div>
+                        <div class="card-body" id="annBody">
+                            <div class="empty-state">
+                                <p>Dense ANN vector matching will suggest similar products from catalog.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+            </main>
+        </div>
+
+        <!-- VIEW SLIDE 2: Dedicated Live Scanner -->
+        <div id="liveStreamView" class="view-slide">
+            <div class="glass-panel" style="padding:24px;">
+                <div class="panel-header" style="margin-bottom:20px;">
+                    <h2><i class="fa-solid fa-video"></i> Live Real-Time Stream Scanner</h2>
+                    <span class="pulse-dot"></span>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 320px; gap:20px;">
+                    <!-- Video Feed Window -->
+                    <div style="position:relative; border-radius:10px; overflow:hidden; background:#000; min-height:400px;">
+                        <video id="streamVideo" autoplay playsinline style="width:100%; height:100%; object-fit:cover; display:block;"></video>
+                        <canvas id="streamOverlayCanvas" style="position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none;"></canvas>
+                        
+                        <div style="position:absolute; top:12px; left:12px; background:rgba(0,0,0,0.8); color:#38bdf8; border:1px solid rgba(56,189,248,0.4); padding:4px 10px; border-radius:6px; font-size:0.8rem; font-weight:700;">
+                            <i class="fa-solid fa-circle" style="color:#ef4444; font-size:0.55rem; margin-right:6px;"></i> LIVE CAMERA SCANNER
+                        </div>
+                    </div>
+
+                    <!-- Telemetry Panel -->
+                    <div style="display:flex; flex-direction:column; justify-content:space-between; background:rgba(255,255,255,0.02); border-radius:10px; padding:18px; border:1px solid rgba(255,255,255,0.08);">
+                        <div>
+                            <h3 style="font-size:1rem; color:#38bdf8; margin-bottom:12px;"><i class="fa-solid fa-chart-line"></i> Stream Telemetry</h3>
+                            
+                            <div style="margin-bottom:12px; padding:10px; background:rgba(255,255,255,0.04); border-radius:8px;">
+                                <small style="color:var(--text-muted); display:block;">Detected Classification:</small>
+                                <strong id="streamCategory" style="font-size:1.05rem; color:#fff;">Awaiting Feed...</strong>
+                            </div>
+
+                            <div style="margin-bottom:12px; padding:10px; background:rgba(255,255,255,0.04); border-radius:8px;">
+                                <small style="color:var(--text-muted); display:block;">Model Confidence:</small>
+                                <strong id="streamConfidence" style="font-size:1.05rem; color:#10b981;">0%</strong>
+                            </div>
+
+                            <div style="margin-bottom:12px; padding:10px; background:rgba(255,255,255,0.04); border-radius:8px;">
+                                <small style="color:var(--text-muted); display:block;">Inference Accelerator:</small>
+                                <strong id="streamEngineStatus" style="font-size:0.82rem; color:#a78bfa;">ONNX Runtime Active</strong>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; flex-direction:column; gap:10px; margin-top:20px;">
+                            <button class="btn btn-glow" id="startStreamBtn" onclick="startCameraStream()"><i class="fa-solid fa-play"></i> Start Camera Stream</button>
+                            <button class="btn btn-outline" id="stopStreamBtn" onclick="stopCameraStream()"><i class="fa-solid fa-pause"></i> Pause Stream</button>
+                            <button class="btn btn-primary" id="captureFrameBtn" onclick="captureStreamFrame()"><i class="fa-solid fa-bullseye"></i> Capture to Pipeline</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW SLIDE 3: Dedicated Database Scan History -->
+        <div id="historyView" class="view-slide">
+            <div class="glass-panel" style="padding:24px;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <div class="panel-header" style="margin-bottom:0;">
+                        <h2><i class="fa-solid fa-clock-rotate-left"></i> Database Scan History</h2>
+                        <span class="pulse-dot"></span>
+                    </div>
+                    <button class="btn btn-outline btn-sm" onclick="fetchHistoryViewList()"><i class="fa-solid fa-rotate-right"></i> Refresh Log</button>
+                </div>
+
+                <div id="historyViewContent">
+                    <p style="color:var(--text-muted);"><i class="fa-solid fa-spinner fa-spin"></i> Loading SQLite scan history...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW SLIDE 4: Reports & Diagnostic Center -->
+        <div id="reportsView" class="view-slide">
+            <div class="glass-panel" style="padding:24px;">
+                <div class="panel-header" style="margin-bottom:20px;">
+                    <h2><i class="fa-solid fa-chart-pie"></i> Diagnostic Reports & Export Center</h2>
+                    <span class="pulse-dot"></span>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+                    <div style="background:rgba(255,255,255,0.02); border-radius:10px; padding:20px; border:1px solid rgba(255,255,255,0.08);">
+                        <h3 style="font-size:1.1rem; color:#38bdf8; margin-bottom:8px;"><i class="fa-solid fa-file-pdf"></i> PDF Diagnostic Report</h3>
+                        <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:16px;">Generates a comprehensive report containing CNN confidence benchmarks, RNN context narratives, Grad-CAM visual heatmaps, and top e-commerce product recommendations.</p>
+                        <button class="btn btn-glow" onclick="window.location.href='/api/export-pdf'"><i class="fa-solid fa-download"></i> Generate PDF Report</button>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.02); border-radius:10px; padding:20px; border:1px solid rgba(255,255,255,0.08);">
+                        <h3 style="font-size:1.1rem; color:#10b981; margin-bottom:8px;"><i class="fa-solid fa-file-csv"></i> Catalog & Analysis CSV Export</h3>
+                        <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:16px;">Exports the complete catalog dataset and persistent SQLite analysis audit records as a CSV spreadsheet file.</p>
+                        <a href="/api/export-csv" class="btn btn-outline"><i class="fa-solid fa-file-csv"></i> Download CSV Spreadsheet</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Auth Modals (High z-index Centered Overlays) -->
+        <div class="modal-backdrop hidden" id="loginModal" onclick="handleBackdropClick(event, 'loginModal')">
+            <div class="modal-box glass-panel">
+                <div class="modal-header">
+                    <h3><i class="fa-solid fa-key" style="color:#38bdf8;"></i> Welcome Back</h3>
+                    <button class="btn-icon" onclick="closeModal('loginModal')" title="Close"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form onsubmit="handleLogin(event)">
+                        <div style="margin-bottom:12px;">
+                            <label style="display:block; font-size:0.8rem; margin-bottom:4px; color:var(--text-muted);">Email or Username</label>
+                            <input type="text" id="loginUsername" placeholder="name@example.com" required>
+                        </div>
+                        <div style="margin-bottom:14px;">
+                            <label style="display:block; font-size:0.8rem; margin-bottom:4px; color:var(--text-muted);">Password</label>
+                            <input type="password" id="loginPassword" placeholder="••••••••" required>
+                        </div>
+                        <div id="loginError" style="color:#ef4444; font-size:0.8rem; margin-bottom:10px; display:none;"></div>
+                        <button type="submit" class="btn btn-glow btn-block" style="margin-top:8px;"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+                    </form>
+                    <div class="auth-switch-text">
+                        Don't have an account? <span onclick="switchAuthModal('registerModal')" class="auth-switch-link">Sign Up</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal-backdrop hidden" id="registerModal" onclick="handleBackdropClick(event, 'registerModal')">
+            <div class="modal-box glass-panel">
+                <div class="modal-header">
+                    <h3><i class="fa-solid fa-user-plus" style="color:#a78bfa;"></i> Create Your Account</h3>
+                    <button class="btn-icon" onclick="closeModal('registerModal')" title="Close"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form onsubmit="handleRegister(event)">
+                        <div style="margin-bottom:10px;">
+                            <label style="display:block; font-size:0.8rem; margin-bottom:4px; color:var(--text-muted);">Full Name / Username</label>
+                            <input type="text" id="regUsername" placeholder="Jane Doe" required>
+                        </div>
+                        <div style="margin-bottom:10px;">
+                            <label style="display:block; font-size:0.8rem; margin-bottom:4px; color:var(--text-muted);">Email Address</label>
+                            <input type="email" id="regEmail" placeholder="jane@example.com" required>
+                        </div>
+                        <div style="margin-bottom:10px;">
+                            <label style="display:block; font-size:0.8rem; margin-bottom:4px; color:var(--text-muted);">Password</label>
+                            <input type="password" id="regPassword" placeholder="••••••••" required>
+                        </div>
+                        <div style="margin-bottom:14px;">
+                            <label style="display:block; font-size:0.8rem; margin-bottom:4px; color:var(--text-muted);">Confirm Password</label>
+                            <input type="password" id="regConfirmPassword" placeholder="••••••••" required>
+                        </div>
+                        <div id="regError" style="color:#ef4444; font-size:0.8rem; margin-bottom:10px; display:none;"></div>
+                        <button type="submit" class="btn btn-glow btn-block" style="margin-top:8px;"><i class="fa-solid fa-user-check"></i> Create Account</button>
+                    </form>
+                    <div class="auth-switch-text">
+                        Already have an account? <span onclick="switchAuthModal('loginModal')" class="auth-switch-link">Login</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Side-by-Side Product Comparison Modal -->
+        <div class="modal-backdrop hidden" id="compareModal">
+            <div class="modal-box glass-panel" style="max-width:850px;">
+                <div class="modal-header">
+                    <h3><i class="fa-solid fa-code-compare" style="color:#a78bfa;"></i> Side-by-Side Product Comparison</h3>
+                    <button class="btn-icon" onclick="closeModal('compareModal')"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:15px;">Compare selected AI recommendations by similarity score, price, brand, and specifications.</p>
+                    
+                    <div id="compareGrid" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin-bottom:15px;">
+                        <p style="color:var(--text-muted); font-size:0.85rem; grid-column: 1/-1; text-align:center; padding:20px;">No items selected for comparison. Click "Add to Compare" on product cards during analysis!</p>
+                    </div>
+
+                    <div style="text-align:right;">
+                        <button class="btn btn-outline btn-sm" onclick="clearCompareList()"><i class="fa-solid fa-trash"></i> Clear Comparison</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Interactive Catalog Management Modal -->
+        <div class="modal-backdrop hidden" id="adminCatalogModal">
+            <div class="modal-box glass-panel" style="max-width:800px;">
+                <div class="modal-header">
+                    <h3><i class="fa-solid fa-database" style="color:#f59e0b;"></i> Interactive Catalog Management (Admin)</h3>
+                    <button class="btn-icon" onclick="closeModal('adminCatalogModal')"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div class="modal-body">
+                    <form onsubmit="handleAdminAddCatalog(event)" style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:20px; background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; border:1px solid rgba(255,255,255,0.08);">
+                        <div style="grid-column:1/-1; font-weight:700; color:#38bdf8; font-size:0.85rem; margin-bottom:4px;">Add New Item to Database Catalog</div>
+                        <input type="text" id="adminCatId" placeholder="Item ID (e.g., watch_rolex_01)" required style="padding:8px; font-size:0.82rem;">
+                        <input type="text" id="adminCatTitle" placeholder="Product Title (e.g., Rolex Submariner)" required style="padding:8px; font-size:0.82rem;">
+                        <input type="text" id="adminCatCategory" placeholder="Category (e.g., Luxury Watch)" required style="padding:8px; font-size:0.82rem;">
+                        <input type="number" step="0.01" id="adminCatPrice" placeholder="Price ($)" required style="padding:8px; font-size:0.82rem;">
+                        <input type="text" id="adminCatBrand" placeholder="Brand Name" style="padding:8px; font-size:0.82rem;">
+                        <input type="text" id="adminCatImage" placeholder="Image URL" style="padding:8px; font-size:0.82rem;">
+                        <button type="submit" class="btn btn-glow btn-sm" style="grid-column:1/-1; margin-top:4px;"><i class="fa-solid fa-plus"></i> Save to Database</button>
+                    </form>
+
+                    <div style="font-weight:700; color:var(--text-muted); font-size:0.85rem; margin-bottom:8px;">Current SQLite Catalog Items</div>
+                    <div id="adminCatalogList" style="max-height:220px; overflow-y:auto; font-size:0.8rem; display:flex; flex-direction:column; gap:6px;"></div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <p>VisualPulse AI &copy; 2026 | Multimodal Visual Intelligence Platform (SQLite DB + ONNX Model Acceleration)</p>
+        </footer>
+    </div>
+
+    <!-- Custom App JS -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
